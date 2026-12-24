@@ -1,6 +1,5 @@
 using System;
 using osu.Game.Beatmaps;
-using osu.Game.Database;
 using osu.Game.Online.API;
 using osu.Game.Overlays.Notifications;
 
@@ -14,12 +13,12 @@ public static class BeatmapAccelDownloadRuntime
 
     public static DisabledBeatmapModelDownloader? DisabledDownloader { get; private set; }
 
-    public static void EnsureInitialized(IModelImporter<BeatmapSetInfo> beatmapImporter, IAPIProvider api, Action<Notification>? postNotification = null)
+    public static void EnsureInitialized(BeatmapManager beatmapManager, IAPIProvider api, Action<Notification>? postNotification = null)
     {
         lock (sync)
         {
-            Downloader ??= new BeatmapAccelBeatmapModelDownloader(beatmapImporter, api);
-            DisabledDownloader ??= new DisabledBeatmapModelDownloader(beatmapImporter);
+            Downloader ??= new BeatmapAccelBeatmapModelDownloader(beatmapManager, api);
+            DisabledDownloader ??= new DisabledBeatmapModelDownloader(beatmapManager);
             Downloader.SetPostNotification(postNotification);
         }
     }
@@ -39,13 +38,14 @@ public static class BeatmapAccelDownloadRuntime
 
 public sealed class DisabledBeatmapModelDownloader : BeatmapModelDownloader
 {
-    public DisabledBeatmapModelDownloader(IModelImporter<BeatmapSetInfo> beatmapImporter)
-        : base(beatmapImporter, null!)
+    public DisabledBeatmapModelDownloader(BeatmapManager beatmapManager)
+        : base(beatmapManager, null!)
     {
     }
 
-    protected override ArchiveDownloadRequest<IBeatmapSetInfo> CreateDownloadRequest(IBeatmapSetInfo set, bool minimiseDownloadSize)
-        => throw new NotSupportedException("DisabledBeatmapModelDownloader should never create requests.");
+    public override void Download(IBeatmapSetInfo model, bool isAutomaticDownload = false, bool? noVideoOverride = null)
+    {
+    }
 
     public override ArchiveDownloadRequest<IBeatmapSetInfo>? GetExistingDownload(IBeatmapSetInfo model)
         => null;

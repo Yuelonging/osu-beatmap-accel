@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    BeatmapAccel ruleset 工程（适配 osu!lazer 2026.1005.0-lazer / ruleset API 2026.818.0）
+    BeatmapAccel ruleset 工程（适配 osu!lazer 2026.1223.1-lazer / ruleset API 2026.818.0）
 
     两种编译模式：
 
